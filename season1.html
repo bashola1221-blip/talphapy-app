@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Season 1 — Talphapy</title>
-    <script src="https://js.paystack.co/v1/inline.js"></script>
     <style>
         :root { --bg-color: #0a1a3a; --card-bg: #15264d; --gold: #f0c040; --text-main: #ffffff; --text-muted: #94a3b8; --danger: #ef4444; }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
@@ -21,29 +20,13 @@
         .lesson-icon { font-size: 20px; }
         .lesson-card.locked { opacity: 0.6; }
 
-        /* BEAUTIFIED MODAL STYLES */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: none; justify-content: center; align-items: center; z-index: 2000; padding: 20px; backdrop-filter: blur(4px); }
         .modal-content { background: linear-gradient(180deg, #1a2c54 0%, #15264d 100%); padding: 32px 24px; border-radius: 20px; width: 100%; max-width: 400px; text-align: center; border: 1px solid rgba(240, 192, 64, 0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; }
-        
-        .premium-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--gold); color: var(--bg-color); padding: 4px 16px; border-radius: 20px; font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
-        
         .modal-content h2 { color: var(--text-main); margin-bottom: 8px; font-size: 24px; }
         .modal-content p { color: var(--text-muted); font-size: 15px; margin-bottom: 24px; line-height: 1.5; }
-        
         .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 16px; border-radius: 12px; font-weight: 700; border: none; cursor: pointer; text-decoration: none; margin-bottom: 12px; font-size: 16px; transition: transform 0.1s; }
         .btn:active { transform: scale(0.97); }
-        
-        .btn-paystack { background: #10b981; color: #fff; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
-        .btn-paystack:hover { background: #059669; }
-        
-        .btn-invite { background: rgba(255,255,255,0.05); color: var(--gold); border: 1px solid var(--gold); }
         .btn-close { background: transparent; color: var(--text-muted); font-size: 14px; padding: 12px; margin-bottom: 0; }
-        
-        .divider { display: flex; align-items: center; text-align: center; color: var(--text-muted); font-size: 12px; margin: 16px 0; }
-        .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .divider::before { margin-right: 10px; }
-        .divider::after { margin-left: 10px; }
-
         #notif-modal .modal-content { border: 1px solid var(--danger); background: var(--card-bg); }
         #notif-modal h2 { color: var(--danger); }
     </style>
@@ -53,6 +36,17 @@
         <div class="top-bar"><a href="index.html" class="back-btn">← Back</a></div>
         <div class="page-title">Season 1</div>
         <div class="page-subtitle">Python Foundations</div>
+
+        <div id="progress-section" style="background:var(--card-bg); border-radius:12px; padding:16px; border:1px solid rgba(255,255,255,0.05);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <div style="color:var(--text-main); font-weight:700; font-size:14px;">Your Progress</div>
+                <div id="progress-text" style="color:var(--gold); font-weight:700; font-size:14px;">0 of 20</div>
+            </div>
+            <div style="background:#0d1425; border-radius:8px; height:12px; overflow:hidden;">
+                <div id="progress-bar" style="background:linear-gradient(90deg,var(--gold),#ffd966); height:100%; width:0%; border-radius:8px; transition:width 0.5s;"></div>
+            </div>
+            <div id="next-lesson-hint" style="color:var(--text-muted); font-size:12px; margin-top:8px;">📘 Start with Lesson 1</div>
+        </div>
 
         <div class="lesson-card" id="card-lesson1" onclick="openLesson(1)">
             <div class="lesson-info"><h3>1. The Print Function</h3><p>Making the computer speak</p></div>
@@ -141,29 +135,6 @@
         </div>
     </div>
 
-    <!-- BEAUTIFIED PAYWALL MODAL -->
-    <div class="modal-overlay" id="paywall-modal">
-        <div class="modal-content">
-            <div class="premium-badge">PREMIUM</div>
-            <h2>Unlock Season 1</h2>
-            <p>Get instant access to all 20 lessons, 3 projects, and your certificate.</p>
-            
-            <button class="btn btn-paystack" onclick="payWithPaystack()">
-                <span>💳</span> Pay ₦2,000 with Paystack
-            </button>
-            
-            <div class="divider">OR</div>
-            
-            <button class="btn btn-invite" onclick="generateInvite()">
-                <span>👥</span> Invite 3 friends
-            </button>
-            <p id="invite-progress" style="font-size: 12px; color: var(--gold); margin-top: 4px; margin-bottom: 12px;"></p>
-            
-            <button class="btn btn-close" onclick="closeModal('paywall-modal')">Maybe later</button>
-        </div>
-    </div>
-
-    <!-- NOTIFICATION MODAL -->
     <div class="modal-overlay" id="notif-modal">
         <div class="modal-content">
             <h2 id="notif-title">⚠️ Locked</h2>
@@ -179,7 +150,6 @@
         const SUPABASE_KEY = "sb_publishable_ePAkGvIAevOmSg6wwn2BdA_PW9FRbhk";
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         
-        let isUnlocked = false;
         let currentUser = null;
         let completedLessons = []; 
 
@@ -191,12 +161,6 @@
             let { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
             
             completedLessons = profile.completed_lessons || [];
-            isUnlocked = profile.unlocked_s1 || (profile.invite_count >= 3);
-            
-            if (profile.invite_count >= 3 && !profile.unlocked_s1) {
-                await supabaseClient.from('profiles').update({ unlocked_s1: true }).eq('id', user.id); 
-                isUnlocked = true;
-            }
 
             if (completedLessons.includes('lesson1')) document.getElementById('icon-lesson1').innerText = '✅';
             
@@ -217,6 +181,22 @@
             if (allLessons.every(l => completedLessons.includes(l))) {
                 document.getElementById('card-exam').classList.remove('locked');
                 document.getElementById('icon-exam').innerText = profile.certificate_earned ? '🎓' : '📝';
+            }
+
+            const doneCount = completedLessons.filter(l => /^lesson\d+$/.test(l)).length;
+            document.getElementById('progress-text').innerText = doneCount + ' of 20';
+            document.getElementById('progress-bar').style.width = ((doneCount / 20) * 100) + '%';
+
+            if (doneCount >= 20) {
+                document.getElementById('next-lesson-hint').innerHTML = '🏆 All lessons complete! Try the Final Exam.';
+            } else {
+                const nextNum = doneCount + 1;
+                document.getElementById('next-lesson-hint').innerHTML = `📘 Continue with <strong style="color:var(--gold);">Lesson ${nextNum}</strong>`;
+                const nextCard = document.getElementById('card-lesson' + nextNum);
+                if (nextCard) {
+                    nextCard.style.border = '2px solid var(--gold)';
+                    nextCard.style.boxShadow = '0 0 20px rgba(240,192,64,0.3)';
+                }
             }
         }
 
@@ -243,71 +223,20 @@
                 return;
             }
 
-            // --- FIX: CHECK PREVIOUS LESSON FIRST ---
             const prevLessonKey = 'lesson' + (lessonNumber - 1);
             if (!completedLessons.includes(prevLessonKey)) {
                 showNotification("🔒 Lesson Locked", `Please complete Lesson ${lessonNumber - 1} first to unlock this lesson!`);
                 return;
             }
 
-            // --- THEN CHECK PAYWALL ---
-            if (lessonNumber >= 5 && !isUnlocked) {
-                document.getElementById('paywall-modal').style.display = 'flex';
-                return;
-            }
-
             window.location.href = 'lesson' + lessonNumber + '.html';
-        }
-
-        function generateInvite() {
-            const link = `https://talphapy-app.vercel.app/index.html?ref=${currentUser.id}`;
-            navigator.clipboard.writeText(link).then(() => {
-                document.getElementById('invite-progress').innerText = "Link copied to clipboard!";
-                setTimeout(() => { document.getElementById('invite-progress').innerText = ""; }, 3000);
-            }).catch(() => { prompt("Copy your invite link:", link); });
         }
 
         function closeModal(modalId) { 
             document.getElementById(modalId).style.display = 'none'; 
         }
-
-        // --- PAYSTACK PAYMENT FUNCTION ---
-        function payWithPaystack() {
-            if (!currentUser) {
-                alert("Please log in to pay.");
-                return;
-            }
-
-            let handler = PaystackPop.setup({
-                key: 'pk_test_e1f84685ef3cd55763422124347ee50b96150599', // TEST PUBLIC KEY
-                email: currentUser.email,
-                amount: 200000, // 200,000 kobo = ₦2,000
-                currency: 'NGN',
-                ref: 'TAL-S1-' + Math.floor((Math.random() * 1000000000) + 1),
-                
-                onClose: function(){
-                    // User closed the window
-                },
-                
-                callback: function(response){
-                    // Payment Successful!
-                    document.querySelector('#paywall-modal .modal-content').innerHTML = `
-                        <h2 style="color: #10b981; font-size: 32px;">✅</h2>
-                        <h2 style="color: #10b981;">Payment Successful!</h2>
-                        <p>Unlocking your 20 lessons...</p>
-                    `;
-                    
-                    supabaseClient.from('profiles').update({ unlocked_s1: true }).eq('id', currentUser.id)
-                    .then(() => {
-                        setTimeout(() => { window.location.reload(); }, 2000);
-                    });
-                }
-            });
-            
-            handler.openIframe();
-        }
         
         document.addEventListener("DOMContentLoaded", function() { loadProgress(); });
     </script>
 </body>
-</html>
+    </html>
