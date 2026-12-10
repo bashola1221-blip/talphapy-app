@@ -7,7 +7,6 @@
     
     <meta name="description" content="Learn Python step by step with Talphapy. Interactive lessons, real coding playground, and a fun reward system. Start your coding journey today!">
 
-    <!-- Social Media Preview Tags -->
     <meta property="og:title" content="Join Teaching Python by Talpha 🐍">
     <meta property="og:description" content="Learn Python step by step, build real apps, and earn certificates. Join me on Talphapy!">
     <meta property="og:image" content="https://i.postimg.cc/Gp75PwKX/IMG-20261007-WA3794.jpg">
@@ -22,7 +21,7 @@
     <meta name="twitter:image" content="https://i.postimg.cc/Gp75PwKX/IMG-20261007-WA3794.jpg">
 
     <style>
-        :root { --bg-color: #0a1a3a; --card-bg: #15264d; --gold: #f0c040; --text-main: #ffffff; --text-muted: #94a3b8; --danger: #ef4444; }
+        :root { --bg-color: #0a1a3a; --card-bg: #15264d; --gold: #f0c040; --text-main: #ffffff; --text-muted: #94a3b8; --danger: #ef4444; --success: #10b981; }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
         body { background-color: var(--bg-color); color: var(--text-main); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px 16px; }
         .login-box { width: 100%; max-width: 400px; background: var(--card-bg); padding: 32px 24px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); text-align: center; }
@@ -31,20 +30,30 @@
         input { width: 100%; padding: 14px; margin-bottom: 16px; border-radius: 10px; background: #0d1425; border: 1px solid rgba(255,255,255,0.1); color: white; font-size: 16px; outline: none; }
         input:focus { border-color: var(--gold); }
         .btn { width: 100%; padding: 14px; border-radius: 10px; font-weight: 700; font-size: 16px; border: none; cursor: pointer; margin-bottom: 12px; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .btn-gold { background: var(--gold); color: var(--bg-color); }
         .btn-outline { background: transparent; color: var(--text-main); border: 1px solid rgba(255,255,255,0.2); }
-        .error-msg { color: var(--danger); font-size: 14px; margin-bottom: 16px; display: none; }
+        .error-msg { color: var(--danger); font-size: 14px; margin-bottom: 16px; display: none; padding: 10px; background: rgba(239,68,68,0.1); border-radius: 8px; text-align: left; }
+        .success-msg { color: var(--success); font-size: 14px; margin-bottom: 16px; display: none; padding: 10px; background: rgba(16,185,129,0.1); border-radius: 8px; text-align: left; line-height: 1.5; }
+        .mode-hint { color: var(--text-muted); font-size: 13px; margin-top: 16px; }
+        .mode-hint a { color: var(--gold); font-weight: 700; text-decoration: underline; cursor: pointer; }
+        .mode-title { color: var(--gold); font-size: 20px; font-weight: 700; margin-bottom: 8px; display: none; }
     </style>
 </head>
 <body>
     <div class="login-box">
         <div class="logo">🐍 Talphapy</div>
-        <div class="subtitle">Login or create an account to save your progress.</div>
+        <div id="mode-title" class="mode-title">Create Your Free Account</div>
+        <div id="subtitle" class="subtitle">Login or create an account to save your progress.</div>
         <div id="error-msg" class="error-msg"></div>
+        <div id="success-msg" class="success-msg"></div>
         <input type="email" id="email" placeholder="Email address">
         <input type="password" id="password" placeholder="Password (min 6 characters)">
-        <button class="btn btn-gold" onclick="login()">Login</button>
-        <button class="btn btn-outline" onclick="signup()">Create Account</button>
+        <button id="login-btn" class="btn btn-gold" onclick="login()">Login</button>
+        <button id="signup-btn" class="btn btn-outline" onclick="signup()">Create Account</button>
+        <div class="mode-hint">
+            <span id="hint-text">New here? <a onclick="switchMode('signup')">Create an account</a></span>
+        </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -53,57 +62,118 @@
         const SUPABASE_KEY = "sb_publishable_ePAkGvIAevOmSg6wwn2BdA_PW9FRbhk";
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        // Check for referral in URL OR Local Storage (Guest Mode)
         const urlParams = new URLSearchParams(window.location.search);
         let referrerId = urlParams.get('ref') || localStorage.getItem('pending_ref');
+        const initialMode = urlParams.get('signup') === '1' ? 'signup' : 'login';
 
         function showError(msg) {
             const err = document.getElementById('error-msg');
             err.innerText = msg;
             err.style.display = 'block';
+            document.getElementById('success-msg').style.display = 'none';
+        }
+        function showSuccess(msg) {
+            const s = document.getElementById('success-msg');
+            s.innerText = msg;
+            s.style.display = 'block';
+            document.getElementById('error-msg').style.display = 'none';
+        }
+        function clearMessages() {
+            document.getElementById('error-msg').style.display = 'none';
+            document.getElementById('success-msg').style.display = 'none';
+        }
+
+        function switchMode(mode) {
+            clearMessages();
+            const title = document.getElementById('mode-title');
+            const subtitle = document.getElementById('subtitle');
+            const loginBtn = document.getElementById('login-btn');
+            const signupBtn = document.getElementById('signup-btn');
+            const hint = document.getElementById('hint-text');
+
+            if (mode === 'signup') {
+                title.style.display = 'block';
+                title.innerText = 'Create Your Free Account';
+                subtitle.innerText = 'Join Talphapy and start learning Python today.';
+                loginBtn.style.display = 'none';
+                signupBtn.style.display = 'block';
+                signupBtn.className = 'btn btn-gold';
+                hint.innerHTML = 'Already have an account? <a onclick="switchMode(\'login\')">Log in</a>';
+                document.title = 'Sign Up — Talphapy';
+            } else {
+                title.style.display = 'none';
+                subtitle.innerText = 'Login or create an account to save your progress.';
+                loginBtn.style.display = 'block';
+                loginBtn.className = 'btn btn-gold';
+                signupBtn.style.display = 'block';
+                signupBtn.className = 'btn btn-outline';
+                hint.innerHTML = 'New here? <a onclick="switchMode(\'signup\')">Create an account</a>';
+                document.title = 'Login — Talphapy';
+            }
         }
 
         async function login() {
-            const email = document.getElementById('email').value;
+            clearMessages();
+            const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
-            if(!email || !password) return showError("Please fill in all fields");
+            if (!email || !password) return showError("Please fill in all fields");
 
-            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-            if (error) return showError(error.message);
+            const btn = document.getElementById('login-btn');
+            btn.disabled = true; btn.innerText = 'Logging in...';
+
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) {
+                btn.disabled = false; btn.innerText = 'Login';
+                return showError(error.message);
+            }
             
             window.location.href = "index.html";
         }
 
         async function signup() {
-            const email = document.getElementById('email').value;
+            clearMessages();
+            const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
-            if(!email || !password) return showError("Please fill in all fields");
+            if (!email || !password) return showError("Please fill in all fields");
+            if (password.length < 6) return showError("Password must be at least 6 characters");
+
+            const btn = document.getElementById('signup-btn');
+            btn.disabled = true; btn.innerText = 'Creating account...';
 
             const { data, error } = await supabaseClient.auth.signUp({ email, password });
-            if (error) return showError(error.message);
+            if (error) {
+                btn.disabled = false; btn.innerText = 'Create Account';
+                return showError(error.message);
+            }
 
-            // If there's a referrer, link the accounts!
+            if (!data.session) {
+                btn.disabled = false; btn.innerText = 'Create Account';
+                return showSuccess("✅ Account created! Check your email to confirm your address, then come back and log in.");
+            }
+
             if (referrerId && data.user) {
-                await supabaseClient.from('profiles').update({ referred_by: referrerId }).eq('id', data.user.id);
+                try {
+                    await supabaseClient.from('profiles').update({ referred_by: referrerId }).eq('id', data.user.id);
 
-                let { data: inviterProfile } = await supabaseClient.from('profiles').select('invite_count, unlocked_s1').eq('id', referrerId).single();
-                if (inviterProfile) {
-                    let newCount = (inviterProfile.invite_count || 0) + 1;
-                    let unlock = inviterProfile.unlocked_s1 || false;
-                    
-                    if (newCount >= 3) unlock = true;
+                    let { data: inviterProfile } = await supabaseClient.from('profiles').select('invite_count, unlocked_s1').eq('id', referrerId).single();
+                    if (inviterProfile) {
+                        let newCount = (inviterProfile.invite_count || 0) + 1;
+                        let unlock = inviterProfile.unlocked_s1 || false;
+                        if (newCount >= 3) unlock = true;
 
-                    await supabaseClient.from('profiles').update({ 
-                        invite_count: newCount,
-                        unlocked_s1: unlock 
-                    }).eq('id', referrerId);
-                }
-                // Clear the pending ref so it doesn't apply to future accounts
-                localStorage.removeItem('pending_ref');
+                        await supabaseClient.from('profiles').update({ 
+                            invite_count: newCount,
+                            unlocked_s1: unlock 
+                        }).eq('id', referrerId);
+                    }
+                    localStorage.removeItem('pending_ref');
+                } catch (e) { console.warn('Referral update failed:', e); }
             }
             
             window.location.href = "index.html";
         }
+
+        switchMode(initialMode);
     </script>
 </body>
-</html>
+    </html>
