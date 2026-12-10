@@ -5,10 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Talphapy — Learn Python</title>
     
-    <!-- SEO Description -->
     <meta name="description" content="Learn Python step by step with Talphapy. Interactive lessons, real coding playground, and a fun reward system. Start your coding journey today!">
     
-    <!-- SOCIAL MEDIA PREVIEW TAGS ADDED HERE -->
     <meta property="og:title" content="Join Teaching Python by Talpha 🐍">
     <meta property="og:description" content="Learn Python step by step, build real apps, and earn certificates. Join me on Talphapy!">
     <meta property="og:image" content="https://i.postimg.cc/Gp75PwKX/IMG-20261007-WA3794.jpg">
@@ -33,7 +31,6 @@
         
         header { text-align: center; margin-bottom: 10px; margin-top: 20px; }
         
-        /* Logo Section - Stacked Vertically */
         .logo { 
             font-size: 32px; 
             font-weight: 800; 
@@ -46,7 +43,6 @@
         }
         .logo img {
             width: 100%;
-            /* Removed max-width: 320px so it stretches fully */
             height: auto;
             border-radius: 12px; 
         }
@@ -97,6 +93,29 @@
         </center>
     </div>
 
+    <!-- WELCOME MODAL -->
+    <div id="welcome-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:4000; justify-content:center; align-items:center; padding:20px; overflow-y:auto;">
+        <div style="background:linear-gradient(180deg,#1a2c54 0%,#15264d 100%); padding:32px 24px; border-radius:20px; max-width:420px; width:100%; border:1px solid rgba(240,192,64,0.3); margin:auto;">
+            <h2 style="color:var(--gold); margin-bottom:8px; font-size:24px; text-align:center;">🐍 Welcome to Talphapy!</h2>
+            <p style="color:var(--text-muted); text-align:center; margin-bottom:24px; font-size:14px;">Learn Python step-by-step, right in your browser.</p>
+            <div style="display:flex; flex-direction:column; gap:16px; margin-bottom:24px;">
+                <div style="display:flex; gap:12px; align-items:flex-start;">
+                    <div style="background:var(--gold); color:var(--bg-color); width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0;">1</div>
+                    <div><div style="color:white; font-weight:700; margin-bottom:4px;">Pick a lesson</div><div style="color:var(--text-muted); font-size:13px;">Start with Lesson 1. Read it, then tap Next.</div></div>
+                </div>
+                <div style="display:flex; gap:12px; align-items:flex-start;">
+                    <div style="background:var(--gold); color:var(--bg-color); width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0;">2</div>
+                    <div><div style="color:white; font-weight:700; margin-bottom:4px;">Practice with 💻</div><div style="color:var(--text-muted); font-size:13px;">Tap the yellow 💻 button bottom-right to open the Python playground.</div></div>
+                </div>
+                <div style="display:flex; gap:12px; align-items:flex-start;">
+                    <div style="background:var(--gold); color:var(--bg-color); width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0;">3</div>
+                    <div><div style="color:white; font-weight:700; margin-bottom:4px;">Take the quiz</div><div style="color:var(--text-muted); font-size:13px;">Get 4/5 correct to unlock the next lesson and earn 💎.</div></div>
+                </div>
+            </div>
+            <button class="btn btn-gold" onclick="dismissWelcome()" style="width:100%;">Let's Go! 🚀</button>
+        </div>
+    </div>
+
     <script src="nav.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -104,7 +123,6 @@
         const SUPABASE_KEY = "sb_publishable_ePAkGvIAevOmSg6wwn2BdA_PW9FRbhk";
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        // Save referral code if they arrived via an invite link
         const urlParams = new URLSearchParams(window.location.search);
         const refId = urlParams.get('ref');
         if (refId) {
@@ -114,10 +132,8 @@
         async function loadData() {
             const { data: { user } } = await supabaseClient.auth.getUser();
             
-            // If Guest (No user), leave the welcome text and 0 stats. 
             if (!user) return;
 
-            // If Logged In, show stats and change button to Logout
             document.getElementById('welcome-name').innerText = "Welcome, " + user.email.split('@')[0];
             document.getElementById('auth-btn').innerText = "Log Out";
             document.getElementById('auth-btn').setAttribute('onclick', 'logout()');
@@ -169,7 +185,16 @@
             window.location.reload();
         }
 
+        // Show welcome modal only on first visit
+        if (!localStorage.getItem('talphapy_welcomed')) {
+            document.getElementById('welcome-modal').style.display = 'flex';
+        }
+        function dismissWelcome() {
+            localStorage.setItem('talphapy_welcomed', 'true');
+            document.getElementById('welcome-modal').style.display = 'none';
+        }
+
         loadData();
     </script>
 </body>
-</html>
+            </html>
