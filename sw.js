@@ -1,9 +1,8 @@
 // sw.js - Service Worker for Caching, Pyodide, and Notifications
 
-const CACHE_NAME = 'talphapy-cache-v4';
+const CACHE_NAME = 'talphapy-cache-v5';
 const PYODIDE_CDN = 'https://cdn.jsdelivr.net/pyodide/';
 
-// Install & Activate
 self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
@@ -18,14 +17,11 @@ self.addEventListener('activate', (event) => {
     );
 });
 
-// Intercept Requests
 self.addEventListener('fetch', (event) => {
     const url = event.request.url;
 
-    // Only handle GET requests
     if (event.request.method !== 'GET') return;
 
-    // 1. PYODIDE - Cache First, then Network
     if (url.startsWith(PYODIDE_CDN)) {
         event.respondWith(
             caches.match(event.request).then((cached) => {
@@ -34,7 +30,6 @@ self.addEventListener('fetch', (event) => {
                     return cached;
                 }
                 return fetch(event.request).then((networkResponse) => {
-                    // Only save if it worked
                     if (networkResponse && networkResponse.status === 200) {
                         const responseClone = networkResponse.clone();
                         caches.open(CACHE_NAME).then((cache) => {
@@ -48,7 +43,6 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // 2. YOUR OWN FILES - Cache First, then Network
     if (url.includes('talphapy-app.vercel.app') || url.startsWith(self.location.origin)) {
         event.respondWith(
             caches.match(event.request).then((cached) => {
@@ -67,7 +61,6 @@ self.addEventListener('fetch', (event) => {
     }
 });
 
-// --- NOTIFICATIONS ---
 self.addEventListener('message', (event) => {
     if (event.data && event.data.type === 'SHOW_REMINDER') {
         const { title, body, icon } = event.data.payload;
