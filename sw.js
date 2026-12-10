@@ -1,6 +1,6 @@
 // sw.js - Service Worker for Caching, Pyodide, and Notifications
 
-const CACHE_NAME = 'talphapy-cache-v3';
+const CACHE_NAME = 'talphapy-cache-v4';
 const PYODIDE_CDN = 'https://cdn.jsdelivr.net/pyodide/';
 
 // Install & Activate
