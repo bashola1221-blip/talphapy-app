@@ -111,8 +111,8 @@
             <h3>👥 Invite Friends</h3>
             <p>Share this link with friends so they can join Talphapy!</p>
             <input type="text" id="invite-link" class="input-field" readonly>
-            <button class="btn-gold" onclick="shareLink()">📲 Share Invite Link</button>
-            <button class="btn-outline" onclick="copyLink()">📋 Copy Link</button>
+            <button id="share-btn" class="btn-gold" onclick="shareLink()">📲 Share Invite Link</button>
+            <button id="copy-btn" class="btn-outline" onclick="copyLink()">📋 Copy Link</button>
             <p id="copy-status" style="text-align: center; color: var(--success); display: none; margin-top: 8px; font-weight: bold;">Copied successfully!</p>
         </div>
 
@@ -180,11 +180,22 @@
             document.getElementById('stat-lessons').innerText = '0';
 
             document.getElementById('guest-banner').style.display = 'block';
-            document.getElementById('reminder-section-wrap').style.display = 'none';
-            document.getElementById('invite-section-wrap').style.display = 'none';
+
+            // Hide account reset + logout (need login)
             document.getElementById('account-section-wrap').style.display = 'none';
             document.getElementById('logout-btn').style.display = 'none';
             document.getElementById('certificate-section').style.display = 'none';
+
+            // Invite section — visible but disabled with prompt
+            document.getElementById('invite-link').value = 'Sign up to get your invite link';
+            document.getElementById('share-btn').disabled = true;
+            document.getElementById('share-btn').style.opacity = '0.5';
+            document.getElementById('share-btn').style.cursor = 'not-allowed';
+            document.getElementById('copy-btn').disabled = true;
+            document.getElementById('copy-btn').style.opacity = '0.5';
+            document.getElementById('copy-btn').style.cursor = 'not-allowed';
+
+            // Reminder works fine for guests (localStorage) — leave visible
         }
 
         async function loadProfile() {
@@ -341,4 +352,4 @@
         loadProfile();
     </script>
 </body>
-                </html>
+    </html>
