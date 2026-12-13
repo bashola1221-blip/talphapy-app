@@ -38,6 +38,7 @@
         .mode-hint { color: var(--text-muted); font-size: 13px; margin-top: 16px; }
         .mode-hint a { color: var(--gold); font-weight: 700; text-decoration: underline; cursor: pointer; }
         .mode-title { color: var(--gold); font-size: 20px; font-weight: 700; margin-bottom: 8px; display: none; }
+        .forgot-link { color: var(--text-muted); font-size: 13px; text-decoration: underline; cursor: pointer; display: inline-block; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -45,14 +46,34 @@
         <div class="logo">🐍 Talphapy</div>
         <div id="mode-title" class="mode-title">Create Your Free Account</div>
         <div id="subtitle" class="subtitle">Login or create an account to save your progress.</div>
+        
         <div id="error-msg" class="error-msg"></div>
         <div id="success-msg" class="success-msg"></div>
+        
         <input type="email" id="email" placeholder="Email address">
         <input type="password" id="password" placeholder="Password (min 6 characters)">
+        
         <button id="login-btn" class="btn btn-gold" onclick="login()">Login</button>
         <button id="signup-btn" class="btn btn-outline" onclick="signup()">Create Account</button>
+        
         <div class="mode-hint">
             <span id="hint-text">New here? <a onclick="switchMode('signup')">Create an account</a></span>
+            <br>
+            <a class="forgot-link" onclick="showForgotPassword()">Forgot your password?</a>
+        </div>
+    </div>
+
+    <!-- FORGOT PASSWORD MODAL -->
+    <div id="forgot-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:3000; justify-content:center; align-items:center; padding:20px;">
+        <div style="background:var(--card-bg); padding:24px; border-radius:16px; max-width:400px; width:100%;">
+            <h3 style="color:var(--gold); margin-bottom:12px;">Reset Password</h3>
+            <p style="color:var(--text-muted); font-size:14px; margin-bottom:16px;">Enter your email and we'll send you a link to reset your password.</p>
+            <input type="email" id="reset-email" placeholder="Email address" style="width:100%; padding:14px; margin-bottom:16px; border-radius:10px; background:#0d1425; border:1px solid rgba(255,255,255,0.1); color:white; font-size:16px; outline:none;">
+            
+            <div id="forgot-msg" style="display:none; font-size:14px; margin-bottom:16px; padding:10px; border-radius:8px; line-height: 1.4;"></div>
+            
+            <button id="forgot-btn" class="btn btn-gold" onclick="sendResetEmail()">Send Reset Link</button>
+            <button class="btn btn-outline" onclick="document.getElementById('forgot-modal').style.display='none'">Cancel</button>
         </div>
     </div>
 
@@ -173,6 +194,42 @@
             window.location.href = "index.html";
         }
 
+        // --- FORGOT PASSWORD LOGIC ---
+        function showForgotPassword() {
+            document.getElementById('forgot-modal').style.display = 'flex';
+            document.getElementById('reset-email').value = document.getElementById('email').value; // prefill
+            document.getElementById('forgot-msg').style.display = 'none';
+        }
+
+        async function sendResetEmail() {
+            const email = document.getElementById('reset-email').value.trim();
+            const btn = document.getElementById('forgot-btn');
+            const msg = document.getElementById('forgot-msg');
+
+            if (!email) {
+                msg.innerText = "Please enter your email address.";
+                msg.style.color = "var(--danger)"; msg.style.background = "rgba(239,68,68,0.1)"; msg.style.display = 'block';
+                return;
+            }
+
+            btn.disabled = true; btn.innerText = 'Sending...';
+
+            const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+                redirectTo: 'https://talphapy-app.vercel.app/update-password.html'
+            });
+
+            btn.disabled = false; btn.innerText = 'Send Reset Link';
+
+            if (error) {
+                msg.innerText = "Error: " + error.message;
+                msg.style.color = "var(--danger)"; msg.style.background = "rgba(239,68,68,0.1)"; msg.style.display = 'block';
+            } else {
+                msg.innerText = "✅ Check your email for the reset link!";
+                msg.style.color = "var(--success)"; msg.style.background = "rgba(16,185,129,0.1)"; msg.style.display = 'block';
+            }
+        }
+
+        // Apply initial mode from URL
         switchMode(initialMode);
     </script>
 </body>
