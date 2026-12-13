@@ -121,6 +121,10 @@
             <p>Manage your account and help us improve Talphapy.</p>
             <button class="btn-gold" onclick="document.getElementById('feedback-modal').style.display='flex'">💬 Send Feedback</button>
             <button class="btn-outline" style="border-color: var(--danger); color: var(--danger);" onclick="openResetModal()">🗑️ Reset Progress</button>
+            
+            <!-- ADMIN DASHBOARD LINK (HIDDEN BY DEFAULT) -->
+            <a href="admin.html" id="admin-link" class="btn-outline" style="display: none; border-color: var(--gold); color: var(--gold); margin-top: 10px; text-decoration: none;">🛠️ Admin Dashboard</a>
+            
         </div>
 
         <button id="logout-btn" class="btn-logout" onclick="logout()">Log Out</button>
@@ -169,6 +173,9 @@
         const SUPABASE_KEY = "sb_publishable_ePAkGvIAevOmSg6wwn2BdA_PW9FRbhk";
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+        // 🚨 CHANGE THIS TO YOUR ACTUAL EMAIL ADDRESS 🚨
+        const MY_ADMIN_EMAIL = "bashola1221@gmail.com"; 
+
         function showGuestView() {
             document.getElementById('user-email').innerText = 'Guest User';
             document.getElementById('user-status').innerText = 'Not signed in — progress not saved';
@@ -181,12 +188,10 @@
 
             document.getElementById('guest-banner').style.display = 'block';
 
-            // Hide account reset + logout (need login)
             document.getElementById('account-section-wrap').style.display = 'none';
             document.getElementById('logout-btn').style.display = 'none';
             document.getElementById('certificate-section').style.display = 'none';
 
-            // Invite section — visible but disabled with prompt
             document.getElementById('invite-link').value = 'Sign up to get your invite link';
             document.getElementById('share-btn').disabled = true;
             document.getElementById('share-btn').style.opacity = '0.5';
@@ -194,8 +199,6 @@
             document.getElementById('copy-btn').disabled = true;
             document.getElementById('copy-btn').style.opacity = '0.5';
             document.getElementById('copy-btn').style.cursor = 'not-allowed';
-
-            // Reminder works fine for guests (localStorage) — leave visible
         }
 
         async function loadProfile() {
@@ -206,6 +209,11 @@
             }
 
             document.getElementById('user-email').innerText = user.email;
+
+            // 👇 SHOW ADMIN BUTTON ONLY TO YOU 👇
+            if (user.email === MY_ADMIN_EMAIL) {
+                document.getElementById('admin-link').style.display = 'block';
+            }
             
             let { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
             
