@@ -1,28 +1,53 @@
-// editor.js - Full TalphaPy fix
+// editor.js - Full TalphaPy fix (non-blocking preload)
 
 let pyodidePromise = null;
+let pyodidePrefetched = false;
+
+const PYODIDE_VERSION = "0.24.1";
+const PYODIDE_BASE = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 
 function loadPyodideScript() {
     return new Promise((resolve, reject) => {
         if (window.loadPyodide) return resolve();
         const script = document.createElement('script');
-        script.src = "https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js";
+        script.src = PYODIDE_BASE + "pyodide.js";
         script.onload = resolve;
         script.onerror = () => reject(new Error('Failed to load Pyodide'));
         document.head.appendChild(script);
     });
 }
 
+// Downloads the Pyodide files into cache WITHOUT compiling WASM (zero UI freeze)
+function prefetchPyodideFiles() {
+    if (pyodidePrefetched) return;
+    pyodidePrefetched = true;
+
+    const files = [
+        "pyodide.js",
+        "pyodide.asm.js",
+        "pyodide.asm.wasm",
+        "python_stdlib.zip",
+        "pyodide-lock.json"
+    ];
+
+    files.forEach((file) => {
+        fetch(PYODIDE_BASE + file, { cache: "force-cache" }).catch(() => {});
+    });
+}
+
+// Actually compiles and starts Python. Called when user opens editor / runs code.
 function preloadPyodide() {
     if (window.pyodide) return Promise.resolve(window.pyodide);
     if (pyodidePromise) return pyodidePromise;
+
     pyodidePromise = (async () => {
         await loadPyodideScript();
         window.pyodide = await loadPyodide({
-            indexURL: "https://cdn.jsdelivr.net/pyodide/v0.24.1/full/"
+            indexURL: PYODIDE_BASE
         });
         return window.pyodide;
     })();
+
     pyodidePromise.catch(() => { pyodidePromise = null; });
     return pyodidePromise;
 }
@@ -63,6 +88,9 @@ function openEditorModal(initialCode = '') {
         ta.value = div.textContent;
     } else ta.value = '';
     ta.focus();
+
+    // Start compiling Python only now that the user actually wants the editor
+    preloadPyodide().catch(() => {});
 }
 
 document.addEventListener('input', function(e) {
@@ -190,7 +218,7 @@ function shuffleQuestionsInPlace() {
                 });
             }
         `);
-    } catch (e) { /* ignore if questions not defined */ }
+    } catch (e) { /* ignore */ }
 }
 
 function resetQuizState() {
@@ -274,5 +302,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.head.appendChild(style);
     setupGlobalEditor();
     setupQuizCrashFix();
-    preloadPyodide().catch(err => console.warn('Pyodide preload failed:', err));
+
+    // ONLY prefetch files in background — do NOT compile WASM on page load
+    prefetchPyodideFiles();
 });
