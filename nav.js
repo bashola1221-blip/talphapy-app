@@ -1,6 +1,5 @@
-// nav.js - Navigation, PWA, Reminders, and Service Worker Registration
+// nav.js - Navigation, PWA, Reminders (fixed to never block lessons)
 
-// --- 1. REGISTER SERVICE WORKER ---
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js')
@@ -10,8 +9,11 @@ if ('serviceWorker' in navigator) {
 }
 
 document.addEventListener("DOMContentLoaded", function() {
-    
-    // --- 2. BOTTOM NAVIGATION BAR ---
+
+    const isLessonPage = /lesson\d+\.html/i.test(window.location.pathname) ||
+                         /lesson\d+\.html/i.test(window.location.href);
+
+    // --- BOTTOM NAV ---
     const navHTML = `
     <style>
         .bottom-nav {
@@ -42,8 +44,8 @@ document.addEventListener("DOMContentLoaded", function() {
     `;
     document.body.insertAdjacentHTML('beforeend', navHTML);
 
-    // --- 3. PWA INSTALL PROMPT ---
-    if (localStorage.getItem('pwa_prompt_dismissed') !== 'true' && !window.matchMedia('(display-mode: standalone)').matches) {
+    // --- PWA INSTALL PROMPT (only on non-lesson pages so it never covers Next) ---
+    if (!isLessonPage && localStorage.getItem('pwa_prompt_dismissed') !== 'true' && !window.matchMedia('(display-mode: standalone)').matches) {
         let deferredPrompt;
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
@@ -93,11 +95,11 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
 
-    // --- 4. AUTOMATIC REMINDER SETUP ---
+    // --- AUTOMATIC REMINDER SETUP (Never pop up inside a lesson page) ---
     const savedTime = localStorage.getItem('userReminderTime');
     const hasDismissed = localStorage.getItem('reminder_prompt_dismissed');
 
-    if (!savedTime && hasDismissed !== 'true') {
+    if (!isLessonPage && !savedTime && hasDismissed !== 'true') {
         setTimeout(showReminderModal, 5000);
     }
 
@@ -165,7 +167,7 @@ document.addEventListener("DOMContentLoaded", function() {
         document.getElementById('reminder-modal-overlay').remove();
     };
 
-    // --- 5. DAILY REMINDER BACKGROUND TIMER ---
+    // --- DAILY REMINDER BACKGROUND TIMER ---
     async function setupDailyReminder() {
         const reminderTimeKey = 'userReminderTime';
         const lastNotifiedKey = 'lastNotifiedDate';
@@ -175,11 +177,11 @@ document.addEventListener("DOMContentLoaded", function() {
 
         async function checkAndNotify() {
             const preferredTime = localStorage.getItem(reminderTimeKey);
-            if (!preferredTime) return; 
+            if (!preferredTime) return;
 
             const lastNotified = localStorage.getItem(lastNotifiedKey);
             const now = new Date();
-            const todayDate = now.toISOString().split('T')[0]; 
+            const todayDate = now.toISOString().split('T')[0];
 
             if (lastNotified === todayDate) return;
 
@@ -202,8 +204,8 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         }
 
-        setInterval(checkAndNotify, 60000); 
-        checkAndNotify(); 
+        setInterval(checkAndNotify, 60000);
+        checkAndNotify();
     }
 
     setupDailyReminder();
